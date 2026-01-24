@@ -27,20 +27,18 @@ int checkLetter(char letter, char arr[], int arrSize)
     return x;
 }
 
-void checkWord(char word[], int size, char letter, int x[])
+int checkWord(char word[], int size, char letter, char *x)
 {
+    int y = 0;
     for (int i = 0; i < size; i++)
     {
-        if (word[i] == ' ')
+        if (word[i] == letter)
         {
-            continue;
-        }
-        else if (word[i] == letter)
-        {
-            x[0] = 1;
-            x[i + 1] = i;
+            x[i] = letter;
+            y = 1;
         }
     }
+    return y;
 }
 
 int checkComplete(char word[], int size)

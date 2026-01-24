@@ -35,9 +35,9 @@ int main()
         int randomNumber = rand() % (sizeof(arr) / sizeof(arr[0])); // Random number
         int sizeLetter = strlen(arr[randomNumber]); //Number of letters in the word
         int sizeTotal = sizeLetter + 1; // Number of letters + \0
-        int *duplicates = malloc((sizeTotal)*sizeof *duplicates); // Array for duplicates letter with dynamic memories
         char word[sizeTotal]; // Defining size of the word to guess  
         char searchWord[sizeTotal]; // Defining size of the word player will add letter
+        char *pntToSearchWord = searchWord; // Defining pointer of the word player will add letter
         round++; //Round incrementation
         count = 0; // Numbers of letter used
         printf("Début de la manche %d\n", round);
@@ -51,7 +51,6 @@ int main()
         printf("Voici le mot à trouver : %s\n", searchWord);
         while (lives > 0 && win == false) // Round continue if player have more than 0 lives or he didn't find the word
         {
-            duplicates[0] = 0; // Reset the duplicate letters
             printf("Nombres de vies restantes : %d\n", lives);
             printf("Choisir une lettre : ");
             scanf("%1c", &choice);
@@ -80,26 +79,15 @@ int main()
                 continue;
             }
 
-            checkWord(word, sizeLetter, choice, duplicates); // Check if the word is correct
-            if (duplicates[0] == 1) // Player's letter is found in the word
-            {
-                printf("Bonne réponse !\n");
-                for (int i = 1; i < sizeTotal; i++)
-                {
-                    searchWord[duplicates[i]] = choice; // Add the letter to the word seen by the player
-                }
-                printf("%s\n", searchWord);
-            }
-            else // Player's letter not found in the word
+            if (checkWord(word, sizeLetter, choice, pntToSearchWord) == 0)
             {
                 printf("Mauvaise réponse !\n");
-                printf("%s\n", searchWord);
-                lives--; // Lose a life
+                lives --;
             }
-
-            for (int i = 1; i < sizeTotal; i++)
+            else
             {
-                duplicates[i] = ' '; // Reset the array with duplicate letter
+                printf("Bonne réponse !\n");
+                printf("%s\n", searchWord);
             }
 
             if (checkComplete(searchWord, sizeLetter) == 0)  // See if the word the player have is the same as the word to find
@@ -117,15 +105,14 @@ int main()
         {
             printf("Dommage, le mot était : %s\n", word);
         }
-        free(duplicates); // Freed memories bloc 
         printf("Continuer le jeu ? Oui (y) : ");
         scanf("%1c", &play);
-        clearStdin();
         if (play != 89 && play != 121) // Player don't chose y or Y
         {
             printf("Merci d'avoir joué !\n");
             return 0;
         }
+        clearStdin();
         lives = 3; // Lives go back to 3
         for (int i = 0; i < sizeof(used); i++)
         {
